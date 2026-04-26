@@ -1,0 +1,569 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400;1,9..40,500&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #0000FF;
+  --blue-pale: #E0E0FF;
+  --blue-ghost: #F4F4FF;
+  --neutral: #050505;
+  --white: #ffffff;
+  --ios-nav-h: 49px;
+  --ios-status-h: 44px;
+  --ios-safe-bottom: 34px;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+.device-wrap { display: flex; justify-content: center; padding: 16px 0 8px; }
+.device { width: 390px; height: 844px; background: var(--color-background-primary); border-radius: 54px; border: 6px solid #1a1a1a; overflow: hidden; position: relative; box-shadow: 0 0 0 1px #333, inset 0 0 0 1px #555; font-family: 'DM Sans', sans-serif; }
+.dynamic-island { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; background: #1a1a1a; border-radius: 20px; z-index: 100; }
+
+.status-bar { height: var(--ios-status-h); display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 8px; position: relative; z-index: 50; flex-shrink: 0; }
+.status-bar.light { background: var(--blue); }
+.status-bar.dark { background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.sb-time { font-size: 15px; font-weight: 600; color: var(--white); font-family: -apple-system, sans-serif; }
+.sb-time.dark-text { color: var(--color-text-primary); }
+.sb-icons { display: flex; align-items: center; gap: 6px; }
+.sb-icon { font-size: 12px; color: var(--white); }
+.sb-icon.dark-text { color: var(--color-text-primary); }
+
+.screen-container { height: calc(844px - 12px); overflow: hidden; position: relative; }
+.screen { display: none; flex-direction: column; height: 100%; position: absolute; width: 100%; top: 0; left: 0; }
+.screen.active { display: flex; }
+
+.ios-nav { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+.ios-nav-title { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 0.06em; color: var(--color-text-primary); }
+.ios-nav-btn { background: none; border: none; color: var(--blue); font-size: 17px; font-family: -apple-system, sans-serif; cursor: pointer; padding: 0; display: flex; align-items: center; gap: 4px; }
+.ios-nav-av { width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+.scroll-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.scroll-body::-webkit-scrollbar { display: none; }
+
+.ios-tab-bar { height: calc(var(--ios-nav-h) + var(--ios-safe-bottom)); padding-bottom: var(--ios-safe-bottom); display: flex; align-items: flex-start; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); flex-shrink: 0; }
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 8px; gap: 3px; cursor: pointer; background: none; border: none; }
+.tab-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.tab-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--color-text-secondary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s; }
+.tab-item.active .tab-icon svg { stroke: var(--blue); }
+.tab-label { font-size: 10px; font-family: -apple-system, sans-serif; color: var(--color-text-secondary); transition: color 0.15s; }
+.tab-item.active .tab-label { color: var(--blue); font-weight: 600; }
+
+.topbar { background: var(--blue); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.logo-main { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--white); letter-spacing: 0.1em; line-height: 1; }
+.logo-mirror { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: rgba(255,255,255,0.25); letter-spacing: 0.1em; line-height: 1; transform: scaleX(-1) scaleY(-1); display: block; }
+.logo-sub { font-size: 9px; color: rgba(255,255,255,0.6); font-style: italic; margin-top: 1px; }
+.topbar-av { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.2); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; border: 1.5px solid rgba(255,255,255,0.35); cursor: pointer; }
+
+.drink-pills { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px 6px; scrollbar-width: none; }
+.drink-pills::-webkit-scrollbar { display: none; }
+.pill { font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap; border: 1px solid var(--color-border-secondary); color: var(--color-text-secondary); background: none; font-family: 'DM Sans', sans-serif; transition: all 0.15s; flex-shrink: 0; }
+.pill.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
+
+.rcard { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 14px; padding: 13px 14px; margin: 0 14px 10px; cursor: pointer; }
+.rcard-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.av { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
+.av-38 { width: 38px; height: 38px; font-size: 12px; }
+.av-28 { width: 28px; height: 28px; font-size: 10px; }
+.av-blue { background: var(--blue); color: var(--white); }
+.av-outline { background: var(--blue-ghost); color: var(--blue); border: 1.5px solid var(--blue); }
+.av-dark { background: var(--neutral); color: var(--white); }
+.rv-name { font-size: 13px; font-weight: 600; color: var(--color-text-primary); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.rv-sub { font-size: 11px; color: var(--color-text-secondary); font-style: italic; margin-top: 1px; }
+.badge { font-size: 9px; padding: 2px 7px; border-radius: 99px; font-weight: 600; }
+.bp { background: var(--blue); color: var(--white); }
+.bd { background: var(--neutral); color: var(--white); }
+.drink-tag { font-size: 10px; padding: 2px 9px; border-radius: 99px; background: var(--blue-pale); color: var(--blue); margin-bottom: 4px; font-weight: 600; display: inline-block; }
+.card-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--color-text-primary); letter-spacing: 0.03em; margin-bottom: 2px; }
+.card-spot { font-size: 11px; color: var(--color-text-secondary); font-style: italic; margin-bottom: 6px; }
+.card-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.55; margin-bottom: 8px; }
+.score-row { display: flex; gap: 6px; margin-bottom: 8px; }
+.sc { background: var(--color-background-secondary); border-radius: 6px; padding: 4px 9px; text-align: center; }
+.sc-v { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--blue); }
+.sc-l { font-size: 9px; color: var(--color-text-secondary); font-style: italic; }
+.card-actions { display: flex; align-items: center; gap: 6px; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 8px; }
+.vbtn { display: flex; align-items: center; gap: 3px; background: none; border: 1.5px solid var(--color-border-secondary); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--color-text-secondary); font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.vbtn.voted { background: var(--blue); color: var(--white); border-color: var(--blue); }
+.cbtn { background: none; border: none; font-size: 12px; cursor: pointer; color: var(--color-text-secondary); font-style: italic; font-family: 'DM Sans', sans-serif; }
+.verdict-lbl { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--blue); font-style: italic; }
+.fab { position: absolute; bottom: calc(var(--ios-nav-h) + var(--ios-safe-bottom) + 14px); right: 18px; width: 50px; height: 50px; background: var(--blue); border: none; border-radius: 25px; color: var(--white); font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 20; box-shadow: 0 4px 14px rgba(0,0,255,0.3); }
+
+.splash-body { background: var(--blue); flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 28px; text-align: center; }
+.splash-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--white); letter-spacing: 0.1em; }
+.splash-mirror-txt { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: rgba(255,255,255,0.28); letter-spacing: 0.1em; transform: scaleX(-1) scaleY(-1); display: block; margin-bottom: 24px; }
+.splash-tag { font-size: 13px; color: rgba(255,255,255,0.7); font-style: italic; margin-bottom: 36px; line-height: 1.6; }
+.splash-cta { width: 100%; background: var(--white); color: var(--blue); border: none; border-radius: 14px; padding: 15px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 0.06em; cursor: pointer; margin-bottom: 10px; }
+.splash-sec { width: 100%; background: none; color: rgba(255,255,255,0.8); border: 1.5px solid rgba(255,255,255,0.35); border-radius: 14px; padding: 13px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; }
+
+.ob-prog { display: flex; gap: 5px; padding: 12px 16px 0; background: var(--blue); }
+.ob-seg { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.25); transition: background 0.3s; }
+.ob-seg.done { background: var(--white); }
+.ob-header { background: var(--blue); padding: 10px 16px 16px; }
+.ob-back { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; padding: 0 0 8px; display: block; }
+.ob-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--white); letter-spacing: 0.04em; margin-bottom: 3px; }
+.ob-sub { font-size: 12px; color: rgba(255,255,255,0.65); font-style: italic; }
+.ob-step { display: none; padding: 18px 16px 100px; }
+.ob-step.active { display: block; }
+.field { margin-bottom: 13px; }
+.field-label { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+.field-input { width: 100%; border: 1px solid var(--color-border-secondary); border-radius: 10px; padding: 12px 14px; font-size: 16px; font-family: 'DM Sans', sans-serif; color: var(--color-text-primary); background: var(--color-background-primary); outline: none; }
+.field-input:focus { border-color: var(--blue); }
+.field-select { width: 100%; border: 1px solid var(--color-border-secondary); border-radius: 10px; padding: 12px 14px; font-size: 16px; font-family: 'DM Sans', sans-serif; color: var(--color-text-primary); background: var(--color-background-primary); outline: none; cursor: pointer; appearance: none; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.drink-grid-ob { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+.dp-item { border: 1.5px solid var(--color-border-secondary); border-radius: 10px; padding: 11px 4px; text-align: center; cursor: pointer; transition: all 0.18s; background: var(--color-background-primary); }
+.dp-item.selected { background: var(--blue); border-color: var(--blue); }
+.dp-item.selected .dp-name { color: var(--white); }
+.dp-emoji { font-size: 20px; margin-bottom: 4px; }
+.dp-name { font-size: 11px; font-weight: 600; color: var(--color-text-primary); transition: color 0.18s; }
+
+/* ── TYPE CARDS — full blue fill when selected ── */
+.type-card {
+  border: 1.5px solid var(--color-border-secondary);
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: var(--color-background-primary);
+  transition: all 0.2s ease;
+  margin-bottom: 10px;
+}
+.type-card:hover { border-color: var(--blue); }
+.type-card.selected {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+.type-card.selected .type-name { color: var(--white); }
+.type-card.selected .type-desc { color: rgba(255,255,255,0.7); }
+.type-card.selected .type-icon {
+  background: rgba(255,255,255,0.2);
+}
+.type-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-pale); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; transition: background 0.2s; }
+.type-name { font-size: 15px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 2px; transition: color 0.2s; }
+.type-desc { font-size: 12px; color: var(--color-text-secondary); font-style: italic; line-height: 1.4; transition: color 0.2s; }
+.type-badge { margin-left: auto; font-size: 10px; padding: 3px 9px; border-radius: 99px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.tb-blue { background: var(--blue); color: var(--white); }
+.tb-dark { background: var(--neutral); color: var(--white); }
+.tb-outline { border: 1px solid var(--color-border-secondary); color: var(--color-text-secondary); }
+.type-card.selected .tb-blue,
+.type-card.selected .tb-dark,
+.type-card.selected .tb-outline { background: rgba(255,255,255,0.25); color: var(--white); border-color: transparent; }
+
+.ob-next { width: 100%; background: var(--blue); border: none; border-radius: 14px; padding: 15px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--white); cursor: pointer; letter-spacing: 0.06em; margin-top: 6px; }
+
+.og-review { padding: 13px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.og-title { font-family: 'Bebas Neue', sans-serif; font-size: 19px; color: var(--color-text-primary); letter-spacing: 0.03em; margin-bottom: 3px; }
+.thread-lbl { padding: 8px 14px; font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.07em; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.comments { padding: 0 14px; }
+.comment { padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.ct { display: flex; gap: 8px; align-items: flex-start; }
+.cb { flex: 1; }
+.cn { font-size: 13px; font-weight: 600; color: var(--color-text-primary); margin-bottom: 1px; }
+.cs { font-size: 10px; color: var(--color-text-secondary); font-style: italic; margin-bottom: 5px; }
+.ct-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.55; margin-bottom: 6px; }
+.reactions { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+.rx { display: flex; align-items: center; gap: 3px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: 99px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+.rx.reacted { background: var(--blue-ghost); border-color: var(--blue); }
+.rn { font-size: 10px; font-weight: 600; color: var(--color-text-secondary); }
+.rx.reacted .rn { color: var(--blue); }
+.ca { display: flex; gap: 8px; }
+.ca-b { background: none; border: none; font-size: 12px; cursor: pointer; color: var(--color-text-secondary); font-family: 'DM Sans', sans-serif; }
+.ca-b.voted { color: var(--blue); font-weight: 600; }
+.nested { margin-left: 36px; border-left: 2px solid var(--blue-pale); padding-left: 10px; margin-top: 8px; }
+.nested-c { padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.nested-c:last-child { border-bottom: none; }
+.thread-composer { height: 60px; border-top: 0.5px solid var(--color-border-tertiary); display: flex; gap: 8px; align-items: center; padding: 0 14px; background: var(--color-background-primary); flex-shrink: 0; }
+.tc-av { width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+.tc-input { flex: 1; border: 1px solid var(--color-border-secondary); border-radius: 20px; padding: 8px 13px; font-size: 14px; font-family: 'DM Sans', sans-serif; background: var(--color-background-secondary); outline: none; color: var(--color-text-primary); }
+.tc-send { background: var(--blue); border: none; border-radius: 50%; width: 32px; height: 32px; color: var(--white); cursor: pointer; font-size: 14px; flex-shrink: 0; }
+
+.form-prog-bar { background: var(--blue); padding: 6px 16px 10px; display: flex; gap: 5px; flex-shrink: 0; }
+.fp-seg { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.25); }
+.fp-seg.done { background: var(--white); }
+.form-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: var(--color-text-primary); letter-spacing: 0.04em; margin-bottom: 3px; }
+.form-sub { font-size: 12px; color: var(--color-text-secondary); font-style: italic; margin-bottom: 16px; }
+.form-step { display: none; padding: 16px 16px 110px; }
+.form-step.active { display: block; }
+.photo-area { border: 1.5px dashed var(--color-border-secondary); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; margin-bottom: 13px; }
+.divider { height: 0.5px; background: var(--color-border-tertiary); margin: 13px 0; }
+.sec-head { font-family: 'Bebas Neue', sans-serif; font-size: 17px; color: var(--color-text-primary); letter-spacing: 0.04em; margin-bottom: 2px; }
+.sec-sub { font-size: 11px; color: var(--color-text-secondary); font-style: italic; margin-bottom: 11px; }
+.rating-block { margin-bottom: 13px; }
+.rb-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3px; }
+.rb-lbl { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.rb-hint { font-size: 11px; color: var(--color-text-secondary); font-style: italic; }
+.rb-val { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--blue); }
+.rb-scale { display: flex; justify-content: space-between; margin-top: 2px; }
+.rb-sc-lbl { font-size: 10px; color: var(--color-text-secondary); font-style: italic; }
+input[type=range] { width: 100%; height: 4px; border-radius: 99px; background: var(--blue-pale); outline: none; -webkit-appearance: none; cursor: pointer; margin: 5px 0 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); cursor: pointer; }
+.again-opts { display: flex; gap: 7px; }
+.ao { flex: 1; border: 1.5px solid var(--color-border-secondary); border-radius: 10px; padding: 10px 3px; text-align: center; cursor: pointer; transition: all 0.18s; }
+.ao.selected { background: var(--blue); border-color: var(--blue); }
+.ao.selected .ao-lbl { color: var(--white); }
+.ao-emoji { font-size: 18px; display: block; margin-bottom: 3px; }
+.ao-lbl { font-size: 10px; font-weight: 600; color: var(--color-text-primary); }
+.form-bottom-bar { height: 60px; border-top: 0.5px solid var(--color-border-tertiary); display: flex; gap: 8px; align-items: center; padding: 0 16px; background: var(--color-background-primary); flex-shrink: 0; }
+.fb-back { background: none; border: 1px solid var(--color-border-secondary); border-radius: 10px; padding: 11px 16px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--color-text-secondary); }
+.fb-next { flex: 1; background: var(--blue); border: none; border-radius: 10px; padding: 13px; font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--white); cursor: pointer; letter-spacing: 0.06em; }
+.fb-post { flex: 1; background: var(--neutral); border: none; border-radius: 10px; padding: 13px; font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--white); cursor: pointer; letter-spacing: 0.06em; }
+.field-textarea { width: 100%; border: 1px solid var(--color-border-secondary); border-radius: 10px; padding: 11px 13px; font-size: 16px; font-family: 'DM Sans', sans-serif; color: var(--color-text-primary); background: var(--color-background-primary); outline: none; resize: none; min-height: 75px; line-height: 1.6; }
+
+.success-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; }
+.success-circle { width: 64px; height: 64px; border-radius: 50%; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--white); margin-bottom: 16px; }
+.success-title { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--color-text-primary); letter-spacing: 0.04em; margin-bottom: 6px; }
+.success-sub { font-size: 13px; color: var(--color-text-secondary); font-style: italic; line-height: 1.6; margin-bottom: 22px; }
+.cred-bump { background: var(--blue-ghost); border: 1.5px solid var(--blue-pale); border-radius: 12px; padding: 12px 18px; margin-bottom: 18px; width: 100%; }
+.cb-val { font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: var(--blue); }
+.cb-lbl { font-size: 11px; color: var(--color-text-secondary); font-style: italic; }
+.success-btn { width: 100%; background: var(--blue); border: none; border-radius: 14px; padding: 15px; font-family: 'Bebas Neue', sans-serif; font-size: 17px; color: var(--white); cursor: pointer; letter-spacing: 0.06em; margin-bottom: 8px; }
+.success-btn2 { width: 100%; background: none; border: 1px solid var(--color-border-secondary); border-radius: 14px; padding: 13px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--color-text-secondary); }
+
+.profile-hero { background: var(--blue); border-radius: 16px; padding: 16px; margin: 12px 14px; }
+.ph-top { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.ph-av { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.2); color: var(--white); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 18px; border: 2px solid rgba(255,255,255,0.35); }
+.ph-name { font-family: 'Bebas Neue', sans-serif; font-size: 19px; color: var(--white); letter-spacing: 0.04em; }
+.ph-handle { font-size: 11px; color: rgba(255,255,255,0.6); font-style: italic; margin-bottom: 5px; }
+.rr-block { margin-left: auto; text-align: right; }
+.rr-lbl { font-family: 'Bebas Neue', sans-serif; font-size: 9px; color: rgba(255,255,255,0.5); letter-spacing: 0.1em; }
+.rr-num { font-family: 'Bebas Neue', sans-serif; font-size: 38px; color: var(--white); line-height: 1; }
+.rr-tier { font-size: 10px; color: rgba(255,255,255,0.6); font-style: italic; }
+.ph-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+.mini-badge { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,0.2); color: var(--white); font-weight: 600; }
+.flames { display: flex; align-items: center; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); margin-top: 4px; gap: 6px; }
+.flame-lbl { font-size: 10px; color: rgba(255,255,255,0.55); font-style: italic; flex: 1; }
+.flame { font-size: 15px; opacity: 0.2; }
+.flame.lit { opacity: 1; }
+.stats3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; padding: 0 14px; margin-bottom: 10px; }
+.sbox { background: var(--color-background-secondary); border-radius: 10px; padding: 10px 6px; text-align: center; }
+.snum { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--color-text-primary); }
+.slbl { font-size: 10px; color: var(--color-text-secondary); font-style: italic; margin-top: 1px; }
+.section-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 14px; padding: 13px 14px; margin: 0 14px 10px; }
+.sc-title { font-family: 'Bebas Neue', sans-serif; font-size: 17px; color: var(--color-text-primary); letter-spacing: 0.04em; margin-bottom: 10px; }
+.spec-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.spec-lbl { font-size: 11px; color: var(--color-text-secondary); font-style: italic; width: 85px; flex-shrink: 0; }
+.spec-bar { flex: 1; height: 4px; background: var(--color-background-secondary); border-radius: 99px; overflow: hidden; }
+.spec-fill { height: 100%; background: var(--blue); border-radius: 99px; }
+.spec-pct { font-family: 'Bebas Neue', sans-serif; font-size: 14px; color: var(--color-text-primary); width: 30px; text-align: right; }
+.badge-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+.bg-item { border: 1.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 9px 6px; text-align: center; }
+.bg-item.earned { border-color: var(--blue); background: var(--blue-ghost); }
+.bg-item.locked { opacity: 0.38; }
+.bgi-icon { width: 28px; height: 28px; border-radius: 8px; background: var(--blue-pale); margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.bg-item.earned .bgi-icon { background: var(--blue); }
+.bgi-name { font-size: 10px; font-weight: 600; color: var(--color-text-primary); }
+.bgi-desc { font-size: 9px; color: var(--color-text-secondary); font-style: italic; }
+
+.rank-section { margin: 0 14px 10px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 14px; overflow: hidden; }
+.rank-head { padding: 12px 14px 8px; font-family: 'Bebas Neue', sans-serif; font-size: 17px; color: var(--color-text-primary); letter-spacing: 0.04em; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.rank-row { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.rank-row:last-child { border-bottom: none; }
+.rank-num { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--blue); width: 16px; }
+.rank-info { flex: 1; }
+.rank-name { font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
+.rank-spot { font-size: 10px; color: var(--color-text-secondary); font-style: italic; }
+.rank-score { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--blue); }
+</style>
+
+<h2 class="sr-only">Caffiene Collectiv — iOS app prototype, all screens connected with proper navigation</h2>
+
+<div class="device-wrap">
+  <div class="device">
+    <div class="dynamic-island"></div>
+    <div class="screen-container">
+
+      <!-- SPLASH -->
+      <div class="screen active" id="scr-splash">
+        <div style="background:var(--blue);height:var(--ios-status-h);display:flex;align-items:flex-end;padding:0 24px 8px;flex-shrink:0;"><span style="font-size:15px;font-weight:600;color:var(--white);font-family:-apple-system,sans-serif;">9:41</span><div style="margin-left:auto;display:flex;gap:6px;"><span style="font-size:12px;color:var(--white);">●●● WiFi 100%</span></div></div>
+        <div class="splash-body">
+          <div><div class="splash-logo">CAFFIENE COLLECTIV</div><div class="splash-mirror-txt">CAFFIENE COLLECTIV</div></div>
+          <div class="splash-tag">The Arab world's community for<br>coffee lovers, baristas & caffeine hunters.<br>Where the best reviews rise to the top.</div>
+          <button class="splash-cta" onclick="go('scr-ob')">JOIN THE COLLECTIV</button>
+          <button class="splash-sec" onclick="go('scr-feed')">I already have an account</button>
+        </div>
+      </div>
+
+      <!-- ONBOARDING -->
+      <div class="screen" id="scr-ob">
+        <div style="background:var(--blue);height:var(--ios-status-h);display:flex;align-items:flex-end;padding:0 24px 8px;flex-shrink:0;"><span style="font-size:15px;font-weight:600;color:var(--white);font-family:-apple-system,sans-serif;">9:41</span><div style="margin-left:auto;"><span style="font-size:12px;color:var(--white);">●●● WiFi 100%</span></div></div>
+        <div class="ob-prog"><div class="ob-seg done" id="obs1"></div><div class="ob-seg" id="obs2"></div><div class="ob-seg" id="obs3"></div><div class="ob-seg" id="obs4"></div></div>
+        <div class="ob-header"><button class="ob-back" onclick="obBack()">← Back</button><div class="ob-title" id="ob-title">Create your account</div><div class="ob-sub" id="ob-sub">Your identity matters here. Real people, real opinions.</div></div>
+        <div class="scroll-body">
+          <div class="ob-step active" id="ob-s1">
+            <div class="field"><div class="field-label">Full name</div><input class="field-input" placeholder="e.g. Khalid Al-Mansouri"></div>
+            <div class="field"><div class="field-label">Username</div><input class="field-input" placeholder="@your_handle"></div>
+            <div class="field"><div class="field-label">Email</div><input class="field-input" type="email" placeholder="your@email.com"></div>
+            <div class="field"><div class="field-label">Password</div><input class="field-input" type="password" placeholder="••••••••"></div>
+            <button class="ob-next" onclick="obNext(2)">CONTINUE →</button>
+          </div>
+          <div class="ob-step" id="ob-s2">
+            <div class="field"><div class="field-label">Country</div><select class="field-select"><option>Saudi Arabia</option><option>UAE</option><option>Kuwait</option><option>Qatar</option><option>Lebanon</option><option>Egypt</option><option>Jordan</option><option>Palestine</option><option>Other</option></select></div>
+            <div class="field"><div class="field-label">City</div><input class="field-input" placeholder="e.g. Riyadh, Dubai, Beirut..."></div>
+            <div style="background:var(--blue-ghost);border:1.5px solid var(--blue-pale);border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:12px;color:var(--color-text-secondary);font-style:italic;line-height:1.5;"><strong style="color:var(--blue);font-style:normal;">Why we ask:</strong> Your location adds credibility to your reviews.</div>
+            <button class="ob-next" onclick="obNext(3)">CONTINUE →</button>
+          </div>
+          <div class="ob-step" id="ob-s3">
+            <div class="field-label" style="margin-bottom:10px;">Pick everything you drink</div>
+            <div class="drink-grid-ob">
+              <div class="dp-item selected" onclick="toggleDp(this)"><div class="dp-emoji">☕</div><div class="dp-name">Qahwa</div></div>
+              <div class="dp-item" onclick="toggleDp(this)"><div class="dp-emoji">🫖</div><div class="dp-name">Chai</div></div>
+              <div class="dp-item" onclick="toggleDp(this)"><div class="dp-emoji">⚡</div><div class="dp-name">Espresso</div></div>
+              <div class="dp-item" onclick="toggleDp(this)"><div class="dp-emoji">🍵</div><div class="dp-name">Matcha</div></div>
+              <div class="dp-item" onclick="toggleDp(this)"><div class="dp-emoji">🧊</div><div class="dp-name">Cold brew</div></div>
+              <div class="dp-item" onclick="toggleDp(this)"><div class="dp-emoji">🌙</div><div class="dp-name">Seasonal</div></div>
+            </div>
+            <button class="ob-next" onclick="obNext(4)">CONTINUE →</button>
+          </div>
+          <div class="ob-step" id="ob-s4">
+            <div class="type-card selected" onclick="selectType(this)">
+              <div class="type-icon">👨‍🍳</div>
+              <div style="flex:1"><div class="type-name">Barista</div><div class="type-desc">You work or have worked behind the bar.</div></div>
+              <span class="type-badge tb-blue">Verified later</span>
+            </div>
+            <div class="type-card" onclick="selectType(this)">
+              <div class="type-icon">🗺</div>
+              <div style="flex:1"><div class="type-name">Coffee Explorer</div><div class="type-desc">You seek out cafés and know more than most.</div></div>
+              <span class="type-badge tb-dark">Explorer</span>
+            </div>
+            <div class="type-card" onclick="selectType(this)">
+              <div class="type-icon">☕</div>
+              <div style="flex:1"><div class="type-name">Casual Drinker</div><div class="type-desc">You know what you like — and that's enough.</div></div>
+              <span class="type-badge tb-outline">Member</span>
+            </div>
+            <button class="ob-next" style="margin-top:8px;" onclick="go('scr-feed')">JOIN THE COLLECTIV →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEED -->
+      <div class="screen" id="scr-feed">
+        <div class="status-bar light"><span class="sb-time">9:41</span><div class="sb-icons"><span class="sb-icon">●●●</span><span class="sb-icon">WiFi</span><span class="sb-icon">100%</span></div></div>
+        <div class="topbar"><div><div class="logo-main">CAFFIENE COLLECTIV</div><div class="logo-mirror">CAFFIENE COLLECTIV</div><div class="logo-sub">baristas by day · caffeine critics by default</div></div><div class="topbar-av" onclick="goTab('scr-profile','profile')">خم</div></div>
+        <div class="scroll-body">
+          <div class="drink-pills">
+            <button class="pill active" onclick="setPill(this)">All drinks</button>
+            <button class="pill" onclick="setPill(this)">Qahwa</button>
+            <button class="pill" onclick="setPill(this)">Chai</button>
+            <button class="pill" onclick="setPill(this)">Espresso</button>
+            <button class="pill" onclick="setPill(this)">Matcha</button>
+            <button class="pill" onclick="setPill(this)">Cold brew</button>
+          </div>
+          <div class="rcard" onclick="go('scr-thread')">
+            <div class="rcard-top"><div class="av av-blue av-38">خم</div><div style="flex:1"><div class="rv-name">Khalid M. <span class="badge bp">Qahwa Elder</span><span class="badge bd">Verified</span></div><div class="rv-sub">Roast Rank 347 · Riyadh, KSA</div></div></div>
+            <span class="drink-tag">Qahwa</span><div class="card-spot">Bin Mahfouz Heritage Café · Al Ula</div>
+            <div class="card-title">Traditional Saffron & Cardamom Qahwa</div>
+            <div class="card-text">Cardamom freshly cracked, saffron real. Served with mabroom dates. This is the qahwa I grew up with.</div>
+            <div class="score-row"><div class="sc"><div class="sc-v">9.8</div><div class="sc-l">Aroma</div></div><div class="sc"><div class="sc-v">9.5</div><div class="sc-l">Spice</div></div><div class="sc"><div class="sc-v">10</div><div class="sc-l">Vibes</div></div></div>
+            <div class="card-actions"><button class="vbtn voted" onclick="event.stopPropagation();voteCard(this,'fc1')">▲ <span id="fc1">541</span></button><button class="vbtn" onclick="event.stopPropagation()">▼</button><button class="cbtn" onclick="event.stopPropagation();go('scr-thread')">↳ 82 replies</button><span class="verdict-lbl">Authentic gem</span></div>
+          </div>
+          <div class="rcard">
+            <div class="rcard-top"><div class="av av-outline av-38">نع</div><div style="flex:1"><div class="rv-name">Noura A. <span class="badge bp">Chai Critic</span></div><div class="rv-sub">Roast Rank 783 · Dubai, UAE</div></div></div>
+            <span class="drink-tag">Chai</span><div class="card-spot">Illy Chai · Deira, Dubai</div>
+            <div class="card-title">Chai with Evaporated Milk</div>
+            <div class="card-text">Strong, deeply spiced, proper ratio. None of that watery chai they serve in tourist areas.</div>
+            <div class="score-row"><div class="sc"><div class="sc-v">8.8</div><div class="sc-l">Aroma</div></div><div class="sc"><div class="sc-v">9.1</div><div class="sc-l">Spice</div></div><div class="sc"><div class="sc-v">9.0</div><div class="sc-l">Vibes</div></div></div>
+            <div class="card-actions"><button class="vbtn" onclick="voteCard(this,'fc2')">▲ <span id="fc2">318</span></button><button class="vbtn">▼</button><button class="cbtn">↳ 44 replies</button><span class="verdict-lbl">Solid spot</span></div>
+          </div>
+          <div class="rcard">
+            <div class="rcard-top"><div class="av av-dark av-38">سف</div><div style="flex:1"><div class="rv-name">Samer F. <span class="badge bd">Espresso Hunter</span></div><div class="rv-sub">Roast Rank 412 · Beirut, Lebanon</div></div></div>
+            <span class="drink-tag">Espresso</span><div class="card-spot">Café Younes · Hamra, Beirut</div>
+            <div class="card-title">Double Espresso, Lebanese Style</div>
+            <div class="card-text">Roasting since 1935. Dark crema, smoky finish. Could not leave without a second cup.</div>
+            <div class="score-row"><div class="sc"><div class="sc-v">9.4</div><div class="sc-l">Taste</div></div><div class="sc"><div class="sc-v">9.2</div><div class="sc-l">Crema</div></div><div class="sc"><div class="sc-v">10</div><div class="sc-l">Legacy</div></div></div>
+            <div class="card-actions"><button class="vbtn" onclick="voteCard(this,'fc3')">▲ <span id="fc3">229</span></button><button class="vbtn">▼</button><button class="cbtn">↳ 37 replies</button><span class="verdict-lbl">Iconic</span></div>
+          </div>
+          <div style="height:20px;"></div>
+        </div>
+        <button class="fab" onclick="goTab('scr-form','write')">+</button>
+        <div class="ios-tab-bar">
+          <button class="tab-item active" id="tab-feed" onclick="goTab('scr-feed','feed')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="tab-label">Feed</span></button>
+          <button class="tab-item" id="tab-rankings" onclick="goTab('scr-rankings','rankings')"><div class="tab-icon"><svg viewBox="0 0 24 24"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg></div><span class="tab-label">Rankings</span></button>
+          <button class="tab-item" id="tab-write" onclick="goTab('scr-form','write')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><span class="tab-label">Review</span></button>
+          <button class="tab-item" id="tab-profile" onclick="goTab('scr-profile','profile')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="tab-label">My Rank</span></button>
+        </div>
+      </div>
+
+      <!-- THREAD -->
+      <div class="screen" id="scr-thread">
+        <div class="status-bar dark"><span class="sb-time dark-text">9:41</span><div class="sb-icons"><span class="sb-icon dark-text">●●● WiFi 100%</span></div></div>
+        <div class="ios-nav"><button class="ios-nav-btn" onclick="go('scr-feed')"><span style="font-size:20px;line-height:1;">‹</span> Feed</button><span class="ios-nav-title">THREAD</span><div style="width:60px;"></div></div>
+        <div class="scroll-body">
+          <div class="og-review">
+            <div class="rcard-top"><div class="av av-blue av-38">خم</div><div style="flex:1"><div class="rv-name">Khalid M. <span class="badge bp">Qahwa Elder</span><span class="badge bd">Verified</span></div><div class="rv-sub">Roast Rank 347 · Riyadh</div></div></div>
+            <span class="drink-tag">Qahwa</span><div class="card-spot">Bin Mahfouz Heritage Café · Al Ula</div>
+            <div class="og-title">Traditional Saffron & Cardamom Qahwa</div>
+            <div class="card-text" style="margin-bottom:8px;">The cardamom was freshly cracked and the saffron was real. Served with mabroom dates. Nothing more needed.</div>
+            <div class="score-row"><div class="sc"><div class="sc-v">9.8</div><div class="sc-l">Aroma</div></div><div class="sc"><div class="sc-v">9.5</div><div class="sc-l">Spice</div></div><div class="sc"><div class="sc-v">10</div><div class="sc-l">Vibes</div></div></div>
+            <div class="card-actions"><button class="vbtn voted" onclick="voteCard(this,'tc1')">▲ <span id="tc1">541</span></button><button class="vbtn">▼</button><span class="verdict-lbl" style="margin-left:auto;">Authentic gem</span></div>
+          </div>
+          <div class="thread-lbl">82 Replies</div>
+          <div class="comments">
+            <div class="comment"><div class="ct"><div class="av av-outline av-28">نع</div><div class="cb">
+              <div class="cn">Noura A. <span class="badge bp" style="font-size:9px;">Chai Critic</span></div>
+              <div class="cs">Roast Rank 783 · Dubai · 2h ago</div>
+              <div class="ct-text">Bin Mahfouz is on another level wallah. The dallah presentation adds so much. Did you try the kahwa with the luqaimat?</div>
+              <div class="reactions"><div class="rx reacted" onclick="rxClick(this)"><span>🤌</span><span class="rn">24</span></div><div class="rx" onclick="rxClick(this)"><span>💯</span><span class="rn">11</span></div></div>
+              <div class="ca"><button class="ca-b voted" onclick="voteComment(this)">▲ 47</button><button class="ca-b">↳ reply</button></div>
+              <div class="nested"><div class="nested-c"><div class="ct"><div class="av av-blue av-28">خم</div><div class="cb">
+                <div class="cn">Khalid M. <span style="font-size:10px;color:var(--blue);font-style:italic;">OP</span></div>
+                <div class="cs">1h ago</div>
+                <div class="ct-text">Yes! Luqaimat were fresh — perfect with the bitterness of the qahwa.</div>
+                <div class="ca"><button class="ca-b" onclick="voteComment(this)">▲ 19</button><button class="ca-b">↳ reply</button></div>
+              </div></div></div></div>
+            </div></div></div>
+            <div class="comment"><div class="ct"><div class="av av-dark av-28">سف</div><div class="cb">
+              <div class="cn">Samer F. <span class="badge bd" style="font-size:9px;">Espresso Hunter</span></div>
+              <div class="cs">Roast Rank 412 · Beirut · 4h ago</div>
+              <div class="ct-text">Does the location add to it? I feel like Al Ula's atmosphere is doing 30% of the work here 😅</div>
+              <div class="reactions"><div class="rx" onclick="rxClick(this)"><span>😂</span><span class="rn">31</span></div><div class="rx reacted" onclick="rxClick(this)"><span>🔥</span><span class="rn">14</span></div></div>
+              <div class="ca"><button class="ca-b" onclick="voteComment(this)">▲ 38</button><button class="ca-b">↳ reply</button></div>
+            </div></div></div>
+          </div>
+        </div>
+        <div class="thread-composer"><div class="tc-av">خم</div><input class="tc-input" placeholder="Add to the discussion..."><button class="tc-send">↑</button></div>
+      </div>
+
+      <!-- REVIEW FORM -->
+      <div class="screen" id="scr-form">
+        <div class="status-bar dark"><span class="sb-time dark-text">9:41</span><div class="sb-icons"><span class="sb-icon dark-text">●●● WiFi 100%</span></div></div>
+        <div class="ios-nav"><button class="ios-nav-btn" onclick="goTab('scr-feed','feed')">Cancel</button><span class="ios-nav-title">NEW REVIEW</span><div style="width:60px;"></div></div>
+        <div class="form-prog-bar"><div class="fp-seg done" id="fp1"></div><div class="fp-seg" id="fp2"></div></div>
+        <div class="scroll-body">
+          <div class="form-step active" id="fs1">
+            <div class="form-title">What did you have? ☕</div>
+            <div class="form-sub">The drink, a photo, and your hot take.</div>
+            <div class="field-label" style="margin-bottom:8px;">Drink type</div>
+            <div class="drink-grid-ob">
+              <div class="dp-item selected" onclick="selectDrink(this)"><div class="dp-emoji">☕</div><div class="dp-name">Qahwa</div></div>
+              <div class="dp-item" onclick="selectDrink(this)"><div class="dp-emoji">🫖</div><div class="dp-name">Chai</div></div>
+              <div class="dp-item" onclick="selectDrink(this)"><div class="dp-emoji">⚡</div><div class="dp-name">Espresso</div></div>
+              <div class="dp-item" onclick="selectDrink(this)"><div class="dp-emoji">🍵</div><div class="dp-name">Matcha</div></div>
+              <div class="dp-item" onclick="selectDrink(this)"><div class="dp-emoji">🧊</div><div class="dp-name">Cold brew</div></div>
+              <div class="dp-item" onclick="selectDrink(this)"><div class="dp-emoji">🌙</div><div class="dp-name">Seasonal</div></div>
+            </div>
+            <div class="field"><div class="field-label">Drink name</div><input class="field-input" placeholder="e.g. Saffron Qahwa..."></div>
+            <div class="photo-area"><div style="font-size:22px;margin-bottom:5px;">📷</div><div style="font-size:13px;font-weight:600;color:var(--color-text-primary);">Add a photo</div><div style="font-size:11px;color:var(--color-text-secondary);font-style:italic;">A good photo gets way more upvotes</div></div>
+            <div class="divider"></div>
+            <div class="sec-head">Rate the drink 🎯</div><div class="sec-sub">Just the drink — the café comes next.</div>
+            <div class="rating-block"><div class="rb-top"><div><div class="rb-lbl">Taste</div><div class="rb-hint">Balance, depth, finish</div></div><div class="rb-val" id="rv-taste">7.0</div></div><input type="range" min="1" max="10" step="0.5" value="7" oninput="document.getElementById('rv-taste').textContent=parseFloat(this.value).toFixed(1)"><div class="rb-scale"><span class="rb-sc-lbl">😬 rough</span><span class="rb-sc-lbl">🤌 perfect</span></div></div>
+            <div class="rating-block"><div class="rb-top"><div><div class="rb-lbl">Spice / Sweetness</div><div class="rb-hint">Was the balance right?</div></div><div class="rb-val" id="rv-spice">7.0</div></div><input type="range" min="1" max="10" step="0.5" value="7" oninput="document.getElementById('rv-spice').textContent=parseFloat(this.value).toFixed(1)"><div class="rb-scale"><span class="rb-sc-lbl">😅 way off</span><span class="rb-sc-lbl">✨ spot on</span></div></div>
+            <div class="divider"></div>
+            <div class="field"><div class="field-label">Your hot take ✍️</div><textarea class="field-textarea" placeholder="What made it memorable?"></textarea></div>
+          </div>
+          <div class="form-step" id="fs2">
+            <div class="form-title">How was the café? 🏡</div>
+            <div class="form-sub">Vibes, service, and whether you'd go back.</div>
+            <div class="field"><div class="field-label">Café / spot name</div><input class="field-input" placeholder="e.g. Bin Mahfouz Heritage Café"></div>
+            <div class="two-col"><div class="field"><div class="field-label">City</div><input class="field-input" placeholder="Riyadh"></div><div class="field"><div class="field-label">Country</div><select class="field-select"><option>Saudi Arabia</option><option>UAE</option><option>Kuwait</option><option>Lebanon</option><option>Egypt</option></select></div></div>
+            <div class="divider"></div>
+            <div class="sec-head">Rate the place 📍</div><div class="sec-sub">Vibe and service matter just as much.</div>
+            <div class="rating-block"><div class="rb-top"><div><div class="rb-lbl">Vibes</div><div class="rb-hint">Atmosphere & setting</div></div><div class="rb-val" id="rv-vibes">7.0</div></div><input type="range" min="1" max="10" step="0.5" value="7" oninput="document.getElementById('rv-vibes').textContent=parseFloat(this.value).toFixed(1)"><div class="rb-scale"><span class="rb-sc-lbl">😐 no personality</span><span class="rb-sc-lbl">🔥 immaculate</span></div></div>
+            <div class="rating-block"><div class="rb-top"><div><div class="rb-lbl">Customer service</div><div class="rb-hint">Warm? Knowledgeable?</div></div><div class="rb-val" id="rv-service">7.0</div></div><input type="range" min="1" max="10" step="0.5" value="7" oninput="document.getElementById('rv-service').textContent=parseFloat(this.value).toFixed(1)"><div class="rb-scale"><span class="rb-sc-lbl">😤 clueless</span><span class="rb-sc-lbl">🤝 knowledgeable</span></div></div>
+            <div class="divider"></div>
+            <div class="sec-head">Would you get it again? 🔁</div><div class="sec-sub" style="margin-bottom:12px;">Be honest — the community is counting on it.</div>
+            <div class="again-opts"><div class="ao" onclick="selectAgain(this)"><span class="ao-emoji">😤</span><div class="ao-lbl">Hard pass</div></div><div class="ao" onclick="selectAgain(this)"><span class="ao-emoji">🤷</span><div class="ao-lbl">Maybe</div></div><div class="ao" onclick="selectAgain(this)"><span class="ao-emoji">👍</span><div class="ao-lbl">Yeah sure</div></div><div class="ao selected" onclick="selectAgain(this)"><span class="ao-emoji">🔁</span><div class="ao-lbl">Every time</div></div></div>
+          </div>
+        </div>
+        <div class="form-bottom-bar"><button class="fb-back" id="fb-back" style="display:none;" onclick="formBack()">← Back</button><button class="fb-next" id="fb-next" onclick="formNext()">NEXT →</button></div>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="screen" id="scr-success">
+        <div class="status-bar dark"><span class="sb-time dark-text">9:41</span><div class="sb-icons"><span class="sb-icon dark-text">●●● WiFi 100%</span></div></div>
+        <div class="ios-nav"><div style="width:60px;"></div><span class="ios-nav-title">POSTED</span><div style="width:60px;"></div></div>
+        <div class="success-body">
+          <div class="success-circle">✓</div>
+          <div class="success-title">Review's up! 🎉</div>
+          <div class="success-sub">The Collectiv will decide if it rises. Every honest review builds your Roast Rank.</div>
+          <div class="cred-bump"><div class="cb-val">+12 Roast Rank</div><div class="cb-lbl">added for posting this review</div></div>
+          <button class="success-btn" onclick="goTab('scr-form','write')">REVIEW ANOTHER</button>
+          <button class="success-btn2" onclick="goTab('scr-feed','feed')">Back to feed</button>
+        </div>
+      </div>
+
+      <!-- RANKINGS -->
+      <div class="screen" id="scr-rankings">
+        <div class="status-bar dark"><span class="sb-time dark-text">9:41</span><div class="sb-icons"><span class="sb-icon dark-text">●●● WiFi 100%</span></div></div>
+        <div class="ios-nav"><div style="width:60px;"></div><span class="ios-nav-title">RANKINGS</span><div class="ios-nav-av" onclick="goTab('scr-profile','profile')">خم</div></div>
+        <div class="scroll-body" style="padding:12px 0 20px;">
+          <div class="rank-section"><div class="rank-head">Best Qahwa in the Arab World</div>
+            <div class="rank-row"><span class="rank-num">1</span><div class="av av-blue av-28">بم</div><div class="rank-info"><div class="rank-name">Bin Mahfouz Heritage Café</div><div class="rank-spot">Al Ula, Saudi Arabia</div></div><span class="rank-score">9.8</span></div>
+            <div class="rank-row"><span class="rank-num">2</span><div class="av av-outline av-28">قر</div><div class="rank-info"><div class="rank-name">Qahwaji Al Rashid</div><div class="rank-spot">Kuwait City</div></div><span class="rank-score">9.5</span></div>
+            <div class="rank-row"><span class="rank-num">3</span><div class="av av-dark av-28">بن</div><div class="rank-info"><div class="rank-name">Binnory Café</div><div class="rank-spot">Muscat, Oman</div></div><span class="rank-score">9.2</span></div>
+          </div>
+          <div class="rank-section"><div class="rank-head">Top Chai Spots</div>
+            <div class="rank-row"><span class="rank-num">1</span><div class="av av-blue av-28">إل</div><div class="rank-info"><div class="rank-name">Illy Chai, Deira</div><div class="rank-spot">Dubai, UAE</div></div><span class="rank-score">9.4</span></div>
+            <div class="rank-row"><span class="rank-num">2</span><div class="av av-outline av-28">عد</div><div class="rank-info"><div class="rank-name">Adnoc Chai Station</div><div class="rank-spot">Abu Dhabi, UAE</div></div><span class="rank-score">9.0</span></div>
+            <div class="rank-row"><span class="rank-num">3</span><div class="av av-dark av-28">حي</div><div class="rank-info"><div class="rank-name">Chai Time, Manama</div><div class="rank-spot">Bahrain</div></div><span class="rank-score">8.8</span></div>
+          </div>
+          <div class="rank-section"><div class="rank-head">Most Legendary Arab Cafés</div>
+            <div class="rank-row"><span class="rank-num">1</span><div class="av av-blue av-28">يو</div><div class="rank-info"><div class="rank-name">Café Younes</div><div class="rank-spot">Beirut, Lebanon · Est. 1935</div></div><span class="rank-score">9.9</span></div>
+            <div class="rank-row"><span class="rank-num">2</span><div class="av av-outline av-28">فش</div><div class="rank-info"><div class="rank-name">El Fishawi</div><div class="rank-spot">Cairo, Egypt · Est. 1797</div></div><span class="rank-score">9.7</span></div>
+            <div class="rank-row"><span class="rank-num">3</span><div class="av av-dark av-28">نب</div><div class="rank-info"><div class="rank-name">Maqha Al Nabulsi</div><div class="rank-spot">Nablus, Palestine</div></div><span class="rank-score">9.5</span></div>
+          </div>
+        </div>
+        <div class="ios-tab-bar">
+          <button class="tab-item" onclick="goTab('scr-feed','feed')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="tab-label">Feed</span></button>
+          <button class="tab-item active" onclick="goTab('scr-rankings','rankings')"><div class="tab-icon"><svg viewBox="0 0 24 24"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg></div><span class="tab-label">Rankings</span></button>
+          <button class="tab-item" onclick="goTab('scr-form','write')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><span class="tab-label">Review</span></button>
+          <button class="tab-item" onclick="goTab('scr-profile','profile')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="tab-label">My Rank</span></button>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="screen" id="scr-profile">
+        <div class="status-bar dark"><span class="sb-time dark-text">9:41</span><div class="sb-icons"><span class="sb-icon dark-text">●●● WiFi 100%</span></div></div>
+        <div class="ios-nav"><div style="width:60px;"></div><span class="ios-nav-title">MY RANK</span><button class="ios-nav-btn" style="font-size:13px;font-weight:600;">Edit</button></div>
+        <div class="scroll-body" style="padding-bottom:20px;">
+          <div class="profile-hero">
+            <div class="ph-top"><div class="ph-av">خم</div><div style="flex:1"><div class="ph-name">Khalid M.</div><div class="ph-handle">@khalid.cc · Riyadh · 2023</div><div class="ph-badges"><span class="mini-badge">Qahwa Elder</span><span class="mini-badge">Verified ✓</span></div></div><div class="rr-block"><div class="rr-lbl">ROAST RANK</div><div class="rr-num">347</div><div class="rr-tier">Trusted Critic</div></div></div>
+            <div class="flames"><div class="flame-lbl">Keep reviewing to turn up the heat</div><div class="flame lit">🔥</div><div class="flame lit">🔥</div><div class="flame lit">🔥</div><div class="flame">🔥</div><div class="flame">🔥</div></div>
+          </div>
+          <div class="stats3"><div class="sbox"><div class="snum">138</div><div class="slbl">reviews</div></div><div class="sbox"><div class="snum">9.1</div><div class="slbl">avg upvotes</div></div><div class="sbox"><div class="snum">31</div><div class="slbl">helpful votes</div></div></div>
+          <div class="section-card"><div class="sc-title">What you review most</div><div class="spec-row"><span class="spec-lbl">Qahwa</span><div class="spec-bar"><div class="spec-fill" style="width:58%"></div></div><span class="spec-pct">58%</span></div><div class="spec-row"><span class="spec-lbl">Chai</span><div class="spec-bar"><div class="spec-fill" style="width:24%"></div></div><span class="spec-pct">24%</span></div><div class="spec-row"><span class="spec-lbl">Espresso</span><div class="spec-bar"><div class="spec-fill" style="width:18%"></div></div><span class="spec-pct">18%</span></div></div>
+          <div class="section-card"><div class="sc-title">Your badges</div><div class="badge-grid"><div class="bg-item earned"><div class="bgi-icon">☕</div><div class="bgi-name">Qahwa Elder</div><div class="bgi-desc">50+ reviews</div></div><div class="bg-item earned"><div class="bgi-icon">🫖</div><div class="bgi-name">Chai Critic</div><div class="bgi-desc">25+ reviews</div></div><div class="bg-item earned"><div class="bgi-icon">✦</div><div class="bgi-name">Verified</div><div class="bgi-desc">Pro barista</div></div><div class="bg-item locked"><div class="bgi-icon" style="background:var(--color-background-secondary);">🌙</div><div class="bgi-name">Ramadan Regular</div><div class="bgi-desc">6/10</div></div><div class="bg-item locked"><div class="bgi-icon" style="background:var(--color-background-secondary);">🗺</div><div class="bgi-name">Gulf Traveler</div><div class="bgi-desc">3/5</div></div><div class="bg-item locked"><div class="bgi-icon" style="background:var(--color-background-secondary);">🏺</div><div class="bgi-name">Dallah Keeper</div><div class="bgi-desc">54/100</div></div></div></div>
+        </div>
+        <div class="ios-tab-bar">
+          <button class="tab-item" onclick="goTab('scr-feed','feed')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span class="tab-label">Feed</span></button>
+          <button class="tab-item" onclick="goTab('scr-rankings','rankings')"><div class="tab-icon"><svg viewBox="0 0 24 24"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg></div><span class="tab-label">Rankings</span></button>
+          <button class="tab-item" onclick="goTab('scr-form','write')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><span class="tab-label">Review</span></button>
+          <button class="tab-item active" onclick="goTab('scr-profile','profile')"><div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="tab-label">My Rank</span></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let obStep = 1, formStep = 1;
+const obTitles = ['Create your account','Where are you from?','What\'s your cup?','Who are you in the cup?'];
+const obSubs = ['Your identity matters here. Real people, real opinions.','A reviewer from Riyadh hits different. Location adds credibility.','Pick everything you drink — this shapes your feed.','This sets your starting Roast Rank profile. Be honest.'];
+
+function go(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function goTab(screenId, tabId) { go(screenId); document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active')); if (tabId) document.querySelectorAll('#tab-' + tabId).forEach(t => t.classList.add('active')); }
+function obNext(step) { obStep = step; document.querySelectorAll('.ob-step').forEach(s => s.classList.remove('active')); document.getElementById('ob-s'+step).classList.add('active'); for(let i=1;i<=4;i++) document.getElementById('obs'+i).classList.toggle('done', i<=step); document.getElementById('ob-title').textContent = obTitles[step-1]; document.getElementById('ob-sub').textContent = obSubs[step-1]; }
+function obBack() { if(obStep>1) obNext(obStep-1); else go('scr-splash'); }
+function toggleDp(el) { el.classList.toggle('selected'); }
+
+function selectType(el) {
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectDrink(el) { el.closest('.drink-grid-ob').querySelectorAll('.dp-item').forEach(d => d.classList.remove('selected')); el.classList.add('selected'); }
+function selectAgain(el) { document.querySelectorAll('.ao').forEach(a => a.classList.remove('selected')); el.classList.add('selected'); }
+
+function formNext() {
+  if (formStep===1) { formStep=2; document.getElementById('fs1').classList.remove('active'); document.getElementById('fs2').classList.add('active'); document.getElementById('fb-back').style.display='block'; document.getElementById('fb-next').textContent='POST REVIEW →'; document.getElementById('fb-next').className='fb-post'; document.getElementById('fp2').classList.add('done'); }
+  else { go('scr-success'); formStep=1; document.getElementById('fs1').classList.add('active'); document.getElementById('fs2').classList.remove('active'); document.getElementById('fb-back').style.display='none'; document.getElementById('fb-next').textContent='NEXT →'; document.getElementById('fb-next').className='fb-next'; document.getElementById('fp2').classList.remove('done'); }
+}
+function formBack() { formStep=1; document.getElementById('fs2').classList.remove('active'); document.getElementById('fs1').classList.add('active'); document.getElementById('fb-back').style.display='none'; document.getElementById('fb-next').textContent='NEXT →'; document.getElementById('fb-next').className='fb-next'; document.getElementById('fp2').classList.remove('done'); }
+function voteCard(btn,id) { const el=document.getElementById(id); const n=parseInt(el.textContent); if(btn.classList.contains('voted')){btn.classList.remove('voted');el.textContent=n-1;}else{btn.classList.add('voted');el.textContent=n+1;} }
+function voteComment(btn) { const parts=btn.textContent.trim().split(' '); const n=parseInt(parts[1]); if(btn.classList.contains('voted')){btn.classList.remove('voted');btn.textContent='▲ '+(n-1);}else{btn.classList.add('voted');btn.textContent='▲ '+(n+1);} }
+function rxClick(el) { el.classList.toggle('reacted'); const rn=el.querySelector('.rn'); rn.textContent=el.classList.contains('reacted')?parseInt(rn.textContent)+1:parseInt(rn.textContent)-1; }
+function setPill(btn) { btn.closest('.drink-pills').querySelectorAll('.pill').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); }
+</script>
