@@ -507,6 +507,11 @@ footer a:hover { color: #fff; }
 .kph { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px; } .kph img { width: 100%; height: 64px; object-fit: cover; border-radius: 14px; } .kph img:nth-child(2) { border-radius: 99px; }
 @media (max-width: 720px) { .dsc { grid-template-columns: 1fr; } }
 .kr span { display: block; line-height: 1.3; }
+.proto { display: flex; gap: 40px; align-items: center; margin-top: 40px; flex-wrap: wrap; }
+.proto .frame { width: 340px; aspect-ratio: 390 / 844; border-radius: 44px; overflow: hidden; background: #F5F2EB; box-shadow: 0 0 0 10px #0e0e0e, 0 30px 60px -20px rgba(0,0,0,.4); margin: 10px; flex: none; }
+.proto iframe { width: 390px; height: 844px; border: 0; transform: scale(calc(340 / 390)); transform-origin: 0 0; display: block; }
+.pside { flex: 1; min-width: 220px; } .pside p { color: var(--sec); font-size: 17px; margin-bottom: 18px; max-width: 30ch; }
+@media (max-width: 720px) { .proto .frame { width: 300px; } .proto iframe { transform: scale(calc(300 / 390)); } }
 </style></head>
 <body class="cc pm">
 
@@ -541,6 +546,7 @@ footer a:hover { color: #fff; }
       <li><a href="#principles"><i></i>Principles</a></li>
       <li><a href="#process"><i></i>Process</a></li>
       <li><a href="#system"><i></i>Design system</a></li>
+      <li><a href="#prototype"><i></i>Prototype</a></li>
       <li><a href="#onboarding"><i></i>Onboarding</a></li>
       <li><a href="#find"><i></i>Find a trip</a></li>
       <li><a href="#faces"><i></i>Name faces</a></li>
@@ -696,6 +702,16 @@ footer a:hover { color: #fff; }
         <div class="ph-k"><small>List row</small><div class="kr"><img src="images/picmates/marcus.jpg" alt=""><div><b>Marcus</b><span>Tap to send their link</span></div><em>212 photos</em></div></div>
         <div class="ph-k"><small>Photos</small><div class="kph"><img src="images/picmates/zocalo.jpg" alt=""><img src="images/picmates/calle.jpg" alt=""><img src="images/picmates/lucha.jpg" alt=""></div></div>
         <div class="ph-k"><small>Logo</small><div class="kit"><img src="images/picmates/logo.png" alt="Picmates logo" style="width:auto;height:44px;border-radius:0"><b style="font:600 26px Outfit">Picmates</b></div></div>
+      </div>
+    </section>
+
+    <section id="prototype">
+      <p class="eyebrow rv">Prototype</p>
+      <h2 class="rv">Try the live iPhone prototype.</h2>
+      <p class="lead rv">The real iOS moments: photo access, notifications, the share sheet and Safari.</p>
+      <div class="proto rv">
+        <div class="frame"><iframe src="prototype/index.html" title="Picmates live prototype" loading="lazy"></iframe></div>
+        <div class="pside"><p>Tap through it here, or open it full screen on your phone.</p><a class="pill" href="prototype/index.html" target="_blank" rel="noopener">Open full screen ↗</a></div>
       </div>
     </section>
 
